@@ -18,9 +18,12 @@
     "build": "npm run build -w client",
     "start": "npm run start -w server",
     "worker": "npm run worker -w server",
-    "test:redis": "npm run test:redis -w server"
+    "test:redis": "npm run test:redis -w server",
+    "format": "prettier --write \"client/**/*.{js,jsx,css,json,html}\" \"server/**/*.{js,json}\" \"*.json\" \"*.yml\" \".github/workflows/*.yml\"",
+    "format:check": "prettier --check \"client/**/*.{js,jsx,css,json,html}\" \"server/**/*.{js,json}\" \"*.json\" \"*.yml\" \".github/workflows/*.yml\""
   },
   "devDependencies": {
-    "concurrently": "^9.1.2"
+    "concurrently": "^9.1.2",
+    "prettier": "3.5.3"
   }
 }

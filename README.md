@@ -252,3 +252,5 @@ git push -u origin main
 ```
 
 If using GitHub CLI, first authenticate with `gh auth login` and then run `gh repo create Sweety --public --source=. --remote=origin --push`. Do not run both approaches. Do not commit .env, demo database files or real health information. The published repository URL is the required submission link; the screenshots are included in the repository.
+
+For consistent source formatting, use `npm run format:check` or `npm run format`.
