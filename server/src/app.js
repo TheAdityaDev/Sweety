@@ -74,8 +74,8 @@ export function createApp({ pool, config, cache = null, clock = () => new Date()
   }
   async function validateAvailability(client, userId, reading, excludedId = null) {
     const { rows } = await client.query('SELECT slot FROM readings WHERE user_id=$1 AND reading_date=$2 AND ($3::uuid IS NULL OR id<>$3)', [userId, reading.date, excludedId]);
-    if (rows.some(r => r.slot === reading.slot)) throw new HttpError(409, `You already have an ${SLOTS[reading.slot]} reading for this date.`, 'slot');
     if (rows.length >= 4) throw new HttpError(409, 'You can add only 4 readings per day.');
+    if (rows.some(r => r.slot === reading.slot)) throw new HttpError(409, `You already have ${reading.slot === 'morning' ? 'a' : 'an'} ${SLOTS[reading.slot]} reading for this date.`, 'slot');
   }
   app.get('/api/health', async (req, res) => {
     await pool.query('SELECT 1');

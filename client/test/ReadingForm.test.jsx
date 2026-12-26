@@ -5,7 +5,7 @@ import ReadingForm from '../src/ReadingForm.jsx';
 const today='2026-10-15';
 function setup(initial,onSave=vi.fn().mockResolvedValue(undefined)){
   render(<ReadingForm initial={initial} today={today} onSave={onSave} onClose={vi.fn()}/>);
-  return {onSave,user:userEvent.setup(),value:screen.getByLabelText('Glucose value (mg/dl)'),submit:screen.getByRole('button',{name:/save reading/i})};
+  return {onSave,user:userEvent.setup(),value:screen.getByLabelText('Glucose value (mg/dl)'),submit:screen.getByRole('button',{name:/save (reading|changes)/i})};
 }
 describe('Reading form',()=>{
   it('rejects an empty value',async()=>{

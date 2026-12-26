@@ -18,7 +18,7 @@ await migrate(pool);
 const queue = new Queue('sweety-reminders',{connection});
 queue.on('error',err=>console.error('Queue error:',err.code||err.name));
 const worker = new Worker('sweety-reminders',async job=>{
-  const date = todayInZone(config.timeZone,new Date(job.timestamp));
+  const date = todayInZone(config.timeZone);
   const {rows} = await pool.query(`SELECT u.id,count(r.id)::int AS total FROM users u LEFT JOIN readings r ON r.user_id=u.id AND r.reading_date=$1 WHERE u.role='patient' GROUP BY u.id HAVING count(r.id)<4`,[date]);
   // This deliberately logs only a count, not patient identifiers or glucose values.
   console.log(`Daily reminder ${date}: ${rows.length} patient account(s) have fewer than four recorded readings.`);

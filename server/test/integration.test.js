@@ -51,8 +51,9 @@ test('PostgreSQL-backed API: auth, ownership, validation, reports, concurrent wr
     readingId=results.find(r=>r.status===201).body.id;
     await add(alice,'after_breakfast',120).expect(201);
     await add(alice,'after_lunch',141).expect(201);
-    await add(alice,'after_dinner',160).expect(201);
     await add(alice,'after_lunch',142).expect(409).expect(r=>assert.match(r.body.message,/already have an After lunch/));
+    await add(alice,'after_dinner',160).expect(201);
+    await add(alice,'after_lunch',142).expect(409).expect(r=>assert.equal(r.body.message,'You can add only 4 readings per day.'));
   });
   await t.test('ownership, pagination and update conflicts',async()=>{
     await bob.get('/api/readings').expect(200).expect(r=>assert.equal(r.body.data.length,0));

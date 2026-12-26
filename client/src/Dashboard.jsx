@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Activity, ArrowDownRight, ArrowUpRight, CalendarDays, ChevronLeft, ChevronRight, ClipboardList, Coffee, Droplet, Droplets, LayoutDashboard, LogOut, Moon, Plus, Pencil, Sun, Sunrise, Trash2, Users, X, RefreshCw, ChartNoAxesCombined, Check } from 'lucide-react';
-import { ResponsiveContainer, LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip } from 'recharts';
+import { lazy, Suspense } from 'react';
+const ReportChart = lazy(() => import('./ReportChart.jsx'));
 import { api } from './api.js';
 import { slots, reportTypes, formatDate, shiftDate } from './model.js';
 import { Brand } from './Auth.jsx';
@@ -16,15 +17,6 @@ function Summary({ summary }) {
     { label:'Total readings', value:summary?.count ?? '—', unit:'readings', icon:ClipboardList, color:'purple' }
   ];
   return <div className="stats-grid">{metrics.map(({label,value,unit,icon:Icon,color})=><article className="stat-card" key={label}><div className="stat-top"><span className={'stat-icon '+color}><Icon size={20}/></span><span>{label}</span></div><div className="stat-number">{value}<small>{unit}</small></div></article>)}</div>;
-}
-function ReportChart({ readings }) {
-  if (!readings?.length) return <Empty/>;
-  const data = readings.map(r=>({ ...r, label:formatDate(r.date,{day:'numeric',month:'short'}), slotName:slots.find(s=>s.id===r.slot)?.label }));
-  return <div className="chart-wrap"><ResponsiveContainer width="100%" height={265}><LineChart data={data} margin={{ top:14, right:16, left:-8, bottom:4 }}>
-    <CartesianGrid strokeDasharray="3 4" vertical={false} stroke="#e6ebe7"/><XAxis dataKey="label" tick={{fontSize:12,fill:'#65756b'}} minTickGap={28} axisLine={false} tickLine={false}/><YAxis tick={{fontSize:12,fill:'#65756b'}} axisLine={false} tickLine={false} domain={[0,'auto']} width={48}/>
-    <Tooltip labelFormatter={(_,payload)=>payload?.[0]?.payload ? formatDate(payload[0].payload.date)+' · '+payload[0].payload.slotName : ''} formatter={value=>[value+' mg/dl','Glucose']} contentStyle={{borderRadius:12,border:'1px solid #dce5df'}}/>
-    <Line type="linear" dataKey="value" stroke="#178466" strokeWidth={2.5} dot={data.length<=35?{r:3,fill:'#178466',strokeWidth:0}:false} activeDot={{ r:5 }} isAnimationActive={false}/>
-  </LineChart></ResponsiveContainer></div>;
 }
 function DailySlots({ readings, date, doctor, onAdd, onEdit, onDelete }) {
   return <div className="slot-list">{slots.map(s=>{
@@ -104,7 +96,7 @@ export default function Dashboard({ session, onLogout }) {
   {doctor&&<div className="patient-select"><Users size={19}/><label htmlFor="patient">Patient</label><select id="patient" value={patientId} onChange={e=>setPatientId(e.target.value)}><option value="" disabled>Select a patient</option>{patients.map(p=><option value={p.id} key={p.id}>{p.name}</option>)}</select></div>}
   {section!=='history'&&<><div className="report-controls"><div role="group" aria-label="Report type" className="tabs">{reportTypes.map(t=><button key={t.id} aria-pressed={type===t.id} className={type===t.id?'selected':''} onClick={()=>setType(t.id)}>{t.label}</button>)}</div><div className="date-controls"><button className="icon-button" aria-label="Previous date" disabled={date==='0001-01-01'} onClick={()=>setDate(d=>shiftDate(d,-1))}><ChevronLeft size={19}/></button><input type="date" aria-label="Selected report date" min="0001-01-01" max={today} value={date} onChange={e=>{if(e.target.value&&e.target.value<=today)setDate(e.target.value);}}/><button className="icon-button" aria-label="Next date" disabled={date>=today} onClick={()=>setDate(d=>shiftDate(d,1))}><ChevronRight size={19}/></button></div></div>
   <div className="section-heading"><h2>{type==='daily'?'Daily overview':type==='monthly'?'Previous month overview':'Month-to-date overview'}</h2><span className="muted">{loading?'Loading…':period}</span></div>
-  {doctor&&!patientId?<section className="panel"><Empty text="No patient selected." detail="Only assigned patients appear in this list."/></section>:<><Summary summary={report?.summary}/><section className="panel report-panel"><header className="panel-header"><div><h2>{type==='daily'?'Daily readings':'Glucose trend'}</h2><p className="muted">{type==='daily'?'Four scheduled time slots':'Every recorded measurement in this period'}</p></div>{type==='daily'&&report&&<span className="pill">{report.summary.count}/4 recorded</span>}</header>{loading?<div className="loading" role="status">Loading report…</div>:!report?<Empty text="Report unavailable." detail="Please try again."/>:type==='daily'?<>{report.summary.count===0&&<p className="empty-note">No readings yet for this date.</p>}<DailySlots readings={report.readings} date={date} doctor={doctor} onAdd={add} onEdit={setForm} onDelete={setDeletion}/></>:<ReportChart readings={report?.readings}/>}</section></>}</>}
+  {doctor&&!patientId?<section className="panel"><Empty text="No patient selected." detail="Only assigned patients appear in this list."/></section>:<><Summary summary={report?.summary}/><section className="panel report-panel"><header className="panel-header"><div><h2>{type==='daily'?'Daily readings':'Glucose trend'}</h2><p className="muted">{type==='daily'?'Four scheduled time slots':'Every recorded measurement in this period'}</p></div>{type==='daily'&&report&&<span className="pill">{report.summary.count}/4 recorded</span>}</header>{loading?<div className="loading" role="status">Loading report…</div>:!report?<Empty text="Report unavailable." detail="Please try again."/>:type==='daily'?<>{report.summary.count===0&&<p className="empty-note">No readings yet for this date.</p>}<DailySlots readings={report.readings} date={date} doctor={doctor} onAdd={add} onEdit={setForm} onDelete={setDeletion}/></>:<Suspense fallback={<div className="loading" role="status">Loading chart…</div>}><ReportChart readings={report?.readings}/></Suspense>}</section></>}</>}
   {!doctor&&(section==='history'||section==='overview')&&(historyLoading?<section className="panel loading" role="status">Loading reading history…</section>:<History rows={history.data} pagination={history.pagination} setPage={setPage} onEdit={setForm} onDelete={setDeletion}/>)}
   <footer className="page-footer"><span><Droplet size={14}/> Sweety · Personal glucose journal</span><span>Dates: {timeZone}</span></footer></main></div>
   {form&&<ReadingForm initial={form} today={today} onSave={save} onClose={()=>setForm(null)}/>}

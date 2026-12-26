@@ -17,8 +17,8 @@ try {
       const {rows} = await client.query('INSERT INTO users(id,name,email,password_hash,role) VALUES($1,$2,$3,$4,$5) ON CONFLICT(email) DO UPDATE SET name=EXCLUDED.name,password_hash=EXCLUDED.password_hash,role=EXCLUDED.role RETURNING id',[randomUUID(),name,email,hash,role]);
       return rows[0].id;
     }
-    const patient = await account('Aditya Patil','patient@sweety.example','patient');
-    const doctor = await account('Dr. Demo','doctor@sweety.example','doctor');
+    const patient = await account('Alex Demo','patient@sweety.example','patient');
+    const doctor = await account('Dr. Morgan Demo','doctor@sweety.example','doctor');
     await client.query('INSERT INTO doctor_patients(doctor_id,patient_id) VALUES($1,$2) ON CONFLICT DO NOTHING',[doctor,patient]);
     // Artificial demo data across the current and previous months, not health advice.
     for(let day=0;day<60;day++) {
