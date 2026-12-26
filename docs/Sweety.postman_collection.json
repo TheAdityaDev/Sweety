@@ -1,0 +1,260 @@
+{
+  "info": {
+    "name": "Sweety API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Login first to populate Postman cookie jar. Set date to a non-future date and readingId/patientId from API responses."
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:4000/api"
+    },
+    {
+      "key": "date",
+      "value": "2026-10-15"
+    },
+    {
+      "key": "readingId",
+      "value": ""
+    },
+    {
+      "key": "patientId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/health"
+      }
+    },
+    {
+      "name": "Register",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "X-Sweety-Request",
+            "value": "1"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/auth/register",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Demo User\",\n  \"email\": \"new-user@example.test\",\n  \"password\": \"ChangeMe123!\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Patient login",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "X-Sweety-Request",
+            "value": "1"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/auth/login",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"patient@sweety.example\",\n  \"password\": \"SweetyDemo123!\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Me",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/auth/me"
+      }
+    },
+    {
+      "name": "List readings",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/readings?page=1&limit=20"
+      }
+    },
+    {
+      "name": "Create reading",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "X-Sweety-Request",
+            "value": "1"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/readings",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"date\": \"{{date}}\",\n  \"slot\": \"after_dinner\",\n  \"value\": 135\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Edit reading",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "X-Sweety-Request",
+            "value": "1"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/readings/{{readingId}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"date\": \"{{date}}\",\n  \"slot\": \"after_dinner\",\n  \"value\": 145\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Delete reading",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "X-Sweety-Request",
+            "value": "1"
+          }
+        ],
+        "url": "{{baseUrl}}/readings/{{readingId}}"
+      }
+    },
+    {
+      "name": "daily",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/reports/daily?date={{date}}"
+      }
+    },
+    {
+      "name": "month-to-date",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/reports/month-to-date?date={{date}}"
+      }
+    },
+    {
+      "name": "monthly",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/reports/monthly?date={{date}}"
+      }
+    },
+    {
+      "name": "Logout",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "X-Sweety-Request",
+            "value": "1"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/auth/logout",
+        "body": {
+          "mode": "raw",
+          "raw": "{}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Doctor login",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "X-Sweety-Request",
+            "value": "1"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/auth/login",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"doctor@sweety.example\",\n  \"password\": \"SweetyDemo123!\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Assigned patients",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/doctor/patients"
+      }
+    },
+    {
+      "name": "Assigned patient report",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/doctor/patients/{{patientId}}/reports/daily?date={{date}}"
+      }
+    }
+  ]
+}
