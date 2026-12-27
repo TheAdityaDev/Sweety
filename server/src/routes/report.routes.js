@@ -6,6 +6,11 @@ import { reportParamsSchema, reportQuerySchema } from '../validations/report.sch
 
 const router = Router();
 router.use(authenticate, requireRole('patient'));
-router.get('/:type', validate(reportParamsSchema, 'params'), validate(reportQuerySchema, 'query'), report);
+router.get(
+  '/:type',
+  validate(reportParamsSchema, 'params'),
+  validate(reportQuerySchema, 'query'),
+  report,
+);
 
 export default router;

@@ -9,7 +9,10 @@ function sessionResponse(req, user) {
 function setSession(req, res, user, status = 200) {
   const { config } = req.app.locals;
   const token = createToken(user.id, config.jwtSecret);
-  res.cookie(SESSION_COOKIE, token, { ...sessionCookieOptions(config), maxAge: 8 * 60 * 60 * 1000 });
+  res.cookie(SESSION_COOKIE, token, {
+    ...sessionCookieOptions(config),
+    maxAge: 8 * 60 * 60 * 1000,
+  });
   res.status(status).json(sessionResponse(req, user));
 }
 

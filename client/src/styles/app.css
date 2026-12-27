@@ -1,0 +1,95 @@
+:root {
+  --bs-body-bg: #f5f7f5;
+  --bs-body-color: #24372d;
+  --bs-border-color: #e1e6e1;
+  --bs-success-rgb: 25, 122, 95;
+}
+
+body {
+  min-width: 320px;
+}
+.container {
+  max-width: 1080px;
+}
+.app-header {
+  background: white;
+  border-bottom: 1px solid var(--bs-border-color);
+}
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  color: #197a5f;
+  font-size: 1.55rem;
+  font-weight: 750;
+}
+.card {
+  --bs-card-bg: white;
+  border-radius: 12px;
+  box-shadow: 0 2px 7px #173b2808;
+}
+.btn-success {
+  --bs-btn-bg: #197a5f;
+  --bs-btn-border-color: #197a5f;
+  --bs-btn-hover-bg: #145940;
+  --bs-btn-hover-border-color: #145940;
+}
+.auth-page {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+}
+.auth-card {
+  width: min(100%, 430px);
+}
+.report-filters {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.report-date {
+  width: auto;
+}
+.metric-value {
+  font-size: 1.65rem;
+  font-weight: 700;
+  margin-top: 8px;
+}
+.metric-value small {
+  font-size: 0.72rem;
+  font-weight: 400;
+  color: #6c757d;
+}
+.table {
+  --bs-table-bg: white;
+  font-size: 0.9rem;
+}
+.table th {
+  color: #617166;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.table td {
+  min-width: 94px;
+}
+.chart-wrap {
+  min-width: 0;
+}
+@media (max-width: 576px) {
+  .account-name {
+    display: none;
+  }
+  .card.p-4 {
+    padding: 1rem !important;
+  }
+  .metric-value {
+    font-size: 1.35rem;
+  }
+  .metric-value small {
+    display: block;
+  }
+}

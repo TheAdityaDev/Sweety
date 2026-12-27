@@ -18,15 +18,18 @@ export async function registerUser(pool, { name, email, password }) {
     );
     return rows[0];
   } catch (error) {
-    if (error.code === '23505') throw new HttpError(409, 'An account with this email already exists.', 'email');
+    if (error.code === '23505')
+      throw new HttpError(409, 'An account with this email already exists.', 'email');
     throw error;
   }
 }
 
 export async function loginUser(pool, { email, password }) {
-  const { rows: [user] } = await pool.query(
-    'SELECT id,name,email,role,password_hash FROM users WHERE email=$1', [email]
-  );
+  const {
+    rows: [user],
+  } = await pool.query('SELECT id,name,email,role,password_hash FROM users WHERE email=$1', [
+    email,
+  ]);
   const valid = await bcrypt.compare(password, user?.password_hash || dummyHash);
   if (!user || !valid) throw new HttpError(401, 'Invalid email or password.');
   return publicUser(user);

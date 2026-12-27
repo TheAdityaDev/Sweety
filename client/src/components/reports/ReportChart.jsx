@@ -7,15 +7,9 @@ import {
   CartesianGrid,
   Tooltip,
 } from 'recharts';
-import { slots, formatDate } from './model.js';
+import { slots } from '../../constants/readings.js';
+import { formatDate } from '../../utils/dates.js';
 export default function ReportChart({ readings }) {
-  if (!readings?.length)
-    return (
-      <div className="empty">
-        <strong>No readings for this period yet.</strong>
-        <span>Your readings will appear here once recorded.</span>
-      </div>
-    );
   const data = readings.map((r) => ({
     ...r,
     label: formatDate(r.date, { day: 'numeric', month: 'short' }),

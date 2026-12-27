@@ -4,7 +4,7 @@ import { HttpError } from '../utils/http-error.js';
 
 function summarize(readings) {
   if (!readings.length) return { highest: null, lowest: null, average: null, count: 0 };
-  const values = readings.map(reading => reading.value);
+  const values = readings.map((reading) => reading.value);
   const average = values.reduce((sum, value) => sum + value, 0) / values.length;
   return {
     highest: Math.max(...values),
@@ -16,7 +16,9 @@ function summarize(readings) {
 
 export async function getReport({ pool, cache }, userId, type, date) {
   const { start, end } = reportRange(type, date);
-  const { rows: [user] } = await pool.query('SELECT report_version FROM users WHERE id=$1', [userId]);
+  const {
+    rows: [user],
+  } = await pool.query('SELECT report_version FROM users WHERE id=$1', [userId]);
   if (!user) throw new HttpError(404, 'Patient not found.');
 
   const cacheField = `${type}:${date}`;
@@ -26,7 +28,7 @@ export async function getReport({ pool, cache }, userId, type, date) {
   const { rows: readings } = await pool.query(
     `SELECT ${READING_FIELDS} FROM readings
      WHERE user_id=$1 AND reading_date BETWEEN $2 AND $3 ORDER BY reading_date, ${SLOT_ORDER_SQL}`,
-    [userId, start, end]
+    [userId, start, end],
   );
   const report = { type, start, end, summary: summarize(readings), readings };
   await cache?.set(userId, user.report_version, cacheField, report);

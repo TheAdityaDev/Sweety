@@ -1,7 +1,7 @@
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, it, expect, vi } from 'vitest';
-import ReadingForm from '../src/ReadingForm.jsx';
+import ReadingForm from '../src/components/readings/ReadingForm.jsx';
 const today = '2026-10-15';
 function setup(initial, onSave = vi.fn().mockResolvedValue(undefined)) {
   render(<ReadingForm initial={initial} today={today} onSave={onSave} onClose={vi.fn()} />);

@@ -1,48 +1,47 @@
 # Sweety
 
-A private, responsive blood glucose journal built with React, Node.js/Express and PostgreSQL. It records up to four measurements per day and calculates daily, month-to-date and previous-calendar-month reports. This is an assignment/demo app, not a medical device or a clinical recommendations system. Use synthetic data only.
+A small glucose journal for patients, built for a fresher full-stack assignment. Record up to four blood glucose measurements per day and view daily, month-to-date and previous-calendar-month reports.
 
 ![Patient dashboard](docs/screenshots/02-dashboard.png)
 
-## Features
+## Stack
 
-- Patient registration/login with bcrypt password hashing, signed HttpOnly cookies, logout, authorization and clear errors.
-- Add, view, edit and delete readings. Server validation and database constraints protect data integrity.
-- Daily reports with readings by slot, month-to-date reports, and previous full month reports. Each includes highest, lowest, average (one decimal) and count.
-- All seven bonus tasks: paginated history, Recharts line charts, Docker Compose, React Testing Library tests, optional Redis report cache, BullMQ daily reminder worker, and assigned-patient read-only doctor reports.
+- **Server:** Node.js 22+, Express 5, PostgreSQL (pg), Zod, bcrypt and JWT.
+- **Client:** React, Vite, React Hook Form + Zod, TanStack Query, Bootstrap and Recharts.
+- **Optional:** Redis cache, BullMQ reminders and a read-only doctor role.
+- **Testing:** Node test runner, Supertest, Vitest and React Testing Library.
 
-## 1. Quick start (Docker)
+## Run the app
 
-Requirements: Node.js 22+ if you want to run locally, Git, and Docker Desktop/Compose for this option.
+### 1. Environment
 
-On Windows PowerShell, from the repository root:
+From the project root, copy the example file. On Windows PowerShell:
 
 ```powershell
 Copy-Item .env.example .env
 node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
 ```
 
-On macOS/Linux use `cp .env.example .env` instead. Copy the random output into `JWT_SECRET` in `.env`. Do not use the example placeholder. The default database credentials are **local development only**. Compose uses internal DB/Redis hostnames and starts all four services.
+On Linux/macOS, use `cp .env.example .env`. Paste the generated secret into `JWT_SECRET` in .env. Never commit this file.
+
+### 2. Docker (easiest)
 
 ```bash
 docker compose up --build -d
 docker compose exec app npm run db:seed
-docker compose logs -f app worker
 ```
 
-Open **http://localhost:4000**. The API is served from the same origin and the database schema is initialized at startup.
+Visit **http://localhost:4000**. Stop using `docker compose down`.
 
-Stop: `docker compose down`. Volumes keep your readings. `docker compose down -v` deletes all the demo database and Redis data, so use it only when you intentionally want a fresh local environment.
+### 3. Local development
 
-## 2. Local development without running the app in Docker
-
-Start PostgreSQL 16+ and (optional) Redis 7+ locally. Docker can start only the infrastructure:
+Start PostgreSQL and Redis (optional):
 
 ```bash
 docker compose up -d db redis
 ```
 
-Alternatively in PostgreSQL's SQL shell as an admin, create an application role and database:
+If using an existing PostgreSQL instance, create the development database and configure `DATABASE_URL` in .env. For example, as a PostgreSQL administrator:
 
 ```sql
 CREATE ROLE sweety WITH LOGIN PASSWORD 'sweety_dev';
@@ -50,7 +49,7 @@ CREATE DATABASE sweety OWNER sweety;
 CREATE DATABASE sweety_test OWNER sweety;
 ```
 
-Adjust `DATABASE_URL` in the root `.env` to match your PostgreSQL configuration. Use a URL-safe password or percent-encode it in the URL. If you do not have Redis, leave `REDIS_URL=` blank; all required features still work.
+Then:
 
 ```bash
 npm ci
@@ -59,67 +58,86 @@ npm run db:seed
 npm run dev
 ```
 
-Frontend: **http://localhost:5173**. API: **http://localhost:4000/api**. The Vite dev server proxies /api to Express. You can run the two separately with:
+React runs on **http://localhost:5173**, Express on **http://localhost:4000**. The Vite proxy sends API calls to Express. Leave `REDIS_URL=` blank if you do not have Redis.
 
-```bash
-npm run dev -w server
-npm run dev -w client
-```
+Production-like local build: `npm run build && npm start`. Optional reminder worker: `npm run worker` (Redis required).
 
-For a production-like local run:
+## Demo users
 
-```bash
-npm run build
-npm start
-```
-
-This serves the built React frontend from Express on port 4000. To run the optional Redis/BullMQ reminder worker with a running Redis instance:
-
-```bash
-npm run worker
-```
-
-## 3. Demo accounts
-
-Seed data uses fake people and generated measurements across recent dates (including the previous month). Running the seed again is idempotent for readings, and resets only the two reserved demo accounts' name, role and password. **Never seed a real patient or publicly deployed database.**
-
-| Account | Email | Password |
+| Role | Email | Password |
 |---|---|---|
 | Patient | patient@sweety.example | SweetyDemo123! |
 | Doctor | doctor@sweety.example | SweetyDemo123! |
 
-The doctor can view only the seeded assigned patient's reports. Public registration always creates a patient, even if a request contains a role field. To assign an existing doctor to another existing patient, a trusted database operator may run:
+The seed creates fake accounts/readings and assigns the patient to the doctor. **Use the seed only in local demo databases.** It resets demo account passwords but does not overwrite existing readings.
+
+A trusted operator can assign an existing patient to an existing doctor:
 
 ```bash
-node server/scripts/assign-doctor.js doctor@sweety.example another-patient@example.test
+node server/scripts/assign-doctor.js doctor@sweety.example patient@sweety.example
 ```
 
-Doctors are provisioned by trusted database operators (the demo doctor is created by the seed). Doctors cannot modify readings.
+## Folder structure
 
-## 4. API reference
+```text
+server/
+├── db/                SQL migration and constraints
+├── scripts/           Seed, migrate and doctor assignment
+├── src/
+│   ├── config/        Environment, PostgreSQL, Redis
+│   ├── constants/     Time slots and shared SQL fields
+│   ├── controllers/   Request/response handlers
+│   ├── middlewares/   Authentication, roles, validation, errors
+│   ├── routes/        Express route definitions
+│   ├── services/      SQL queries and business logic
+│   ├── validations/   Zod request schemas
+│   ├── utils/         Date helpers, JWT/cookie helpers, HTTP errors
+│   ├── jobs/          BullMQ reminder worker
+│   ├── app.js         Express middleware and route setup
+│   └── index.js       Server startup
+└── test/              Unit, PostgreSQL and Redis tests
 
-All API routes start with `/api`. Authenticated requests use the `sweety_session` cookie, issued on registration/login. Mutations require `X-Sweety-Request: 1`; POST/PUT requests send JSON. The frontend automatically manages this header and the browser manages cookies. No cross-origin API access is enabled.
+client/
+├── src/
+│   ├── api/           HTTP calls by feature
+│   ├── components/    Common, reading and report UI
+│   ├── constants/     Labels and slot metadata
+│   ├── hooks/         TanStack Query hooks
+│   ├── pages/         Login/signup, patient and doctor pages
+│   ├── schemas/       Zod form schemas
+│   ├── styles/        Minimal custom CSS (Bootstrap handles layout)
+│   ├── utils/         Date formatting
+│   ├── App.jsx        Session and role-based page selection
+│   └── main.jsx       React entry point
+└── test/              Form tests
+```
 
-| Method | Path | Access / purpose |
-|---|---|---|
-| GET | /health | Database health |
-| POST | /auth/register | Name, email, password; creates patient |
-| POST | /auth/login | Email, password; issues session |
-| GET | /auth/me | Current user and application date |
-| POST | /auth/logout | Clears cookie; JSON body {} |
-| GET | /readings?page=1&limit=20&date=2026-10-15 | Patient's paginated readings; date optional |
-| POST | /readings | Create reading |
-| PUT | /readings/:id | Replace reading's date, slot, value |
-| DELETE | /readings/:id | Delete owned reading |
-| GET | /reports/daily?date=2026-10-15 | Patient's daily report |
-| GET | /reports/month-to-date?date=2026-10-15 | Month start through selected date |
-| GET | /reports/monthly?date=2026-10-15 | Entire previous month |
-| GET | /doctor/patients | Doctor's assigned patients |
-| GET | /doctor/patients/:id/reports/:type?date=2026-10-15 | Assigned patient's report |
+**Request flow:** Route → authentication/role middleware → Zod validation → controller → service → PostgreSQL.
 
-All report dates are optional (default today). Supported types: `daily`, `month-to-date`, `monthly`.
+For example, POST /api/readings is defined in `reading.routes.js`. The route validates the body with `reading.schema.js`, the controller calls `createReading`, and the service inserts the reading using a parameterized SQL query. The controller only handles HTTP; the service handles database/business logic.
 
-Reading creation/update payload:
+## API
+
+All paths below are prefixed by `/api`. Authentication uses an HttpOnly session cookie. Mutating requests require the header `X-Sweety-Request: 1` and JSON content type for POST/PUT. Vite proxies requests on the same origin.
+
+| Method | Endpoint |
+|---|---|
+| GET | /health |
+| POST | /auth/register |
+| POST | /auth/login |
+| GET | /auth/me |
+| POST | /auth/logout |
+| GET | /readings?page=1&limit=20 |
+| POST | /readings |
+| PUT | /readings/:id |
+| DELETE | /readings/:id |
+| GET | /reports/daily?date=2026-10-15 |
+| GET | /reports/month-to-date?date=2026-10-15 |
+| GET | /reports/monthly?date=2026-10-15 |
+| GET | /doctor/patients |
+| GET | /doctor/patients/:id/reports/:type?date=2026-10-15 |
+
+Reading body:
 
 ```json
 {
@@ -129,128 +147,54 @@ Reading creation/update payload:
 }
 ```
 
-Slots: `morning`, `after_breakfast`, `after_lunch`, `after_dinner`. Date format is YYYY-MM-DD. Value is a JSON whole number (not a string). Report example for a single reading:
+Allowed slots: morning, after_breakfast, after_lunch, after_dinner.
 
-```json
-{
-  "type": "daily",
-  "start": "2026-10-15",
-  "end": "2026-10-15",
-  "summary": {"highest": 135, "lowest": 135, "average": 135, "count": 1},
-  "readings": [{"id": "reading-uuid", "date": "2026-10-15", "slot": "after_lunch", "value": 135}]
-}
-```
+The reports use the selected date, first day of the current month through the selected date, or the full previous calendar month. They return highest, lowest, average (rounded to one decimal), count and readings. An empty report has null statistics and count zero. The UI renders one decimal for averages.
 
-The API average is numeric; the UI renders 135.0. Empty report: null highest/lowest/average, count 0, empty readings.
+Import `docs/Sweety.postman_collection.json` into Postman. Keep the cookie jar enabled and set the collection's date/ID variables as needed.
 
-Errors are JSON: `{"message":"...","field":"value"}` (field is optional). 400 validation, 401 missing/invalid session, 403 forbidden, 404 not found/unowned, 409 duplicate/conflict, 429 rate limit. In Postman, enable cookie jar and add the mutation header; use the imported collection in `docs/Sweety.postman_collection.json` or enter calls manually.
-
-## 5. Tests
+## Testing
 
 ```bash
 npm test
 npm run build
+npm run format:check
 ```
 
-- 8 backend unit tests (Node's built-in test runner): valid values, invalid types, dates, report periods, timezone, pagination and password byte limit.
-- 7 frontend tests (Vitest + React Testing Library): required, range, integer, future date, numeric submission, edit state and API errors.
-
-For actual PostgreSQL integration tests, use a dedicated database and set `TEST_DATABASE_URL` in `.env`. With Docker db already running, create the test database:
-
-```bash
-docker compose exec db createdb -U sweety sweety_test
-```
-
-Set `TEST_DATABASE_URL=postgresql://sweety:sweety_dev@localhost:5432/sweety_test` in your local .env, then:
+For PostgreSQL integration tests, set `TEST_DATABASE_URL` in .env to a dedicated test DB (e.g. sweety_test). Tests create and drop an isolated schema. For Redis tests, set `TEST_REDIS_URL` to a test Redis service.
 
 ```bash
 npm run test:integration
+npm run test:redis
 ```
 
-Tests create and drop a random isolated schema inside that database. They cover bcrypt, cookie auth, ownership isolation, CSRF header, concurrent creates, all four slots, report periods/rounding/empty states, pagination, deletion, cache invalidation and doctor restrictions.
+Tests cover value rules, dates, pagination, form errors, passwords, concurrent creates, patient ownership, reports, editing/deleting and doctor permissions. CI runs the test commands against service containers.
 
-For an actual Redis cache test, set `TEST_REDIS_URL=redis://localhost:6379` and run `npm run test:redis`. The DB and Redis tests explicitly skip if their test connection variables are unset. GitHub Actions runs them with PostgreSQL and Redis services on every push/PR.
+## Implementation notes
 
-## 6. Architecture and data model
+- The server is the source of truth; Zod validates requests on the server, and React Hook Form + Zod validates input in the browser for immediate feedback.
+- PostgreSQL's four allowed slots plus `UNIQUE(user_id, reading_date, slot)` guarantee at most four readings per day, including concurrent writes.
+- All patient queries are scoped to the authenticated patient. Doctor access checks the assignment table. Public signup can only create patients.
+- The optional Redis cache uses a five-minute TTL and a DB-backed report version; successful reading changes invalidate the prior version. The database remains authoritative if Redis is unavailable.
+- The optional BullMQ worker runs at 21:00 in the configured timezone and logs the number of patient accounts with fewer than four readings. No glucose values or patient identifiers are logged.
 
-```text
-React / Vite   ->   Express API   ->   PostgreSQL
-                          |           (users, readings,
-                          |            doctor_patients)
-                          +--------> Redis (optional report cache)
-                                     |
-                          BullMQ reminder worker -> PostgreSQL
-```
+## Notes and assumptions
 
-- `users`: UUID, normalized unique email, bcrypt hash, patient/doctor role, report version.
-- `readings`: UUID, patient FK, date, one of four slots, integer value, timestamps. Unique (user_id, reading_date, slot) plus slot CHECK means 4/day maximum, even with simultaneous requests. Patient mutations serialize per user within a transaction.
-- `doctor_patients`: unique doctor + patient assignments.
-- The report uses one bounded date-range query (at most 124 measurements in a month). The date-range query and history use the unique index. Each create/update/delete and report version increment occurs in one transaction.
-- Redis hashes store reports by patient ID and DB report version, field keyed by report type and date, with a five-minute TTL. Mutation unlinks the prior version after commit. The version prevents stale in-flight cache writes from being used even if Redis invalidation fails. Redis is optional and database results are returned when cache is unavailable.
-- BullMQ has a named daily schedule at 21:00 in APP_TIME_ZONE and logs the number of patients with fewer than 4 readings on the execution date; it retries failed jobs. No real emails, texts, patient identifiers or glucose values are logged.
+- Dates use the configured timezone (default Asia/Kolkata). Reload after midnight to update today's date.
+- The assignment's 40–600 mg/dl range is a validation rule, not a recommended glucose range.
+- A fifth create gives the max-four error, while earlier duplicate-slot attempts give the slot-specific error.
+- No ORM, microservices or custom frontend state manager is needed for this small app. Zod, TanStack Query, React Hook Form and Bootstrap replace most hand-written validation, fetch-state and styling code.
+- Deployment improvements: HTTPS, secure cookies, session revocation, email verification/password reset, patient consent, audit trail, backups and a proper health-data security/compliance review. This is a demo, not a medical device; do not use real health records.
 
-## 7. Project structure
+## Screenshots and submission
 
-```text
-Sweety/
-├── client/
-│   ├── src/              React pages, API client, report chart, form, styling
-│   ├── test/             React Testing Library tests
-│   └── vite.config.js
-├── server/
-│   ├── db/               PostgreSQL migration
-│   ├── scripts/          Migration, seed and assignment scripts
-│   ├── src/              Express app, auth, domain, cache, worker and DB
-│   └── test/             Unit, PostgreSQL and Redis tests
-├── docs/                 Actual browser screenshots, Postman collection
-├── .github/workflows/    CI checks
-├── .env.example
-├── docker-compose.yml
-├── Dockerfile
-├── package-lock.json
-└── README.md
-```
+See `docs/screenshots/` for the login, patient dashboard, form, monthly chart, doctor view and mobile view. The project includes the Git history, seed, Postman collection, CI and verification notes.
 
-## 8. Screenshots
-
-Screenshots of the running app with synthetic seed data, captured in a browser:
-
-| Screen | File |
-|---|---|
-| Login | [01-login.png](docs/screenshots/01-login.png) |
-| Patient dashboard | [02-dashboard.png](docs/screenshots/02-dashboard.png) |
-| Add reading | [03-add-reading.png](docs/screenshots/03-add-reading.png) |
-| Previous month chart | [04-monthly-report.png](docs/screenshots/04-monthly-report.png) |
-| Doctor dashboard | [05-doctor.png](docs/screenshots/05-doctor.png) |
-| Mobile / empty state | [06-mobile-empty.png](docs/screenshots/06-mobile-empty.png) |
-
-## 9. Notes
-
-### Assumptions
-
-- All dates use one configurable application timezone, default Asia/Kolkata; no time-of-day or timezone conversion is stored with an individual reading. Reload after midnight to refresh the browser's today value.
-- Previous month means the entire calendar month before the selected date, not the last 30 days. No readings are inferred for missing slots or dates.
-- For a fifth create attempt, the maximum-four error takes precedence; duplicates before all four slots are used receive the slot-specific message.
-- Readings are descriptive records. The assignment's 40–600 validation range is an input constraint, not a medical target or recommendation.
-- For simplicity the demo uses one Express process, a JWT with an 8-hour expiration, and no public doctor registration or patient assignment UI.
-
-### Security and improvements with more time
-
-- Bcrypt (12 rounds), typed validation, parameterized queries, authenticated patient-scoped DB filters, secure-by-configuration HttpOnly/SameSite cookies, CSRF custom header, Helmet and auth rate limiting. The app intentionally avoids storing tokens in localStorage.
-- Before real deployment: HTTPS and COOKIE_SECURE=true, strong secret rotation, server-side session revocation (logout currently clears the cookie), password reset, verified emails, MFA, audit trail, explicit patient consent for assignments, centralized rate limiting, encrypted DB/storage and backup policies, data retention/deletion procedures, compliance and risk review, and additional browser/load tests.
-- Add user-specific timezone, an automated midnight refresh, accessibility audit, robust migration versioning and operational monitoring. Docker uses development-only service credentials and local ports.
-- Docker Compose and CI files are supplied; Docker itself was not available in the verification environment. See [verification notes](docs/VERIFICATION.md) for what was actually run.
-
-## 10. GitHub submission
-
-The source includes a local Git repository with logical commits. After reviewing and testing it, create an empty **public** repository named `Sweety` under your GitHub account (do not initialize with README or .gitignore). In this project folder:
+Create an empty public repository on GitHub, then:
 
 ```bash
-git log --oneline
 git remote add origin https://github.com/YOUR_USERNAME/Sweety.git
 git push -u origin main
 ```
 
-If using GitHub CLI, first authenticate with `gh auth login` and then run `gh repo create Sweety --public --source=. --remote=origin --push`. Do not run both approaches. Do not commit .env, demo database files or real health information. The published repository URL is the required submission link; the screenshots are included in the repository.
-
-For consistent source formatting, use `npm run format:check` or `npm run format`.
+Use your published repository URL for submission. GitHub publishing must be done from an authenticated account.

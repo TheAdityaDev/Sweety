@@ -10,17 +10,26 @@ import { todayInZone } from './utils/dates.js';
 
 export function createApp({ pool, config, cache = null, clock = () => new Date() }) {
   const app = express();
-  Object.assign(app.locals, { pool, config, cache, today: () => todayInZone(config.timeZone, clock()) });
+  Object.assign(app.locals, {
+    pool,
+    config,
+    cache,
+    today: () => todayInZone(config.timeZone, clock()),
+  });
 
   app.disable('x-powered-by');
   if (config.trustProxy) app.set('trust proxy', 1);
-  app.use(helmet({
-    crossOriginEmbedderPolicy: false,
-    ...(config.cookieSecure ? {} : {
-      strictTransportSecurity: false,
-      contentSecurityPolicy: { directives: { upgradeInsecureRequests: null } },
+  app.use(
+    helmet({
+      crossOriginEmbedderPolicy: false,
+      ...(config.cookieSecure
+        ? {}
+        : {
+            strictTransportSecurity: false,
+            contentSecurityPolicy: { directives: { upgradeInsecureRequests: null } },
+          }),
     }),
-  }));
+  );
   app.use(express.json({ limit: '16kb' }));
   app.use(cookieParser());
 

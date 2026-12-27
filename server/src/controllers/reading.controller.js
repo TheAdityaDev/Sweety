@@ -5,11 +5,20 @@ export async function list(req, res) {
 }
 
 export async function create(req, res) {
-  res.status(201).json(await readings.createReading(req.app.locals, req.user.id, req.validated.body));
+  res
+    .status(201)
+    .json(await readings.createReading(req.app.locals, req.user.id, req.validated.body));
 }
 
 export async function update(req, res) {
-  res.json(await readings.updateReading(req.app.locals, req.user.id, req.validated.params.id, req.validated.body));
+  res.json(
+    await readings.updateReading(
+      req.app.locals,
+      req.user.id,
+      req.validated.params.id,
+      req.validated.body,
+    ),
+  );
 }
 
 export async function remove(req, res) {
