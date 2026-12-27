@@ -1,200 +1,542 @@
-# Sweety
+Sweety – Blood Glucose Tracking App
 
-A small glucose journal for patients, built for a fresher full-stack assignment. Record up to four blood glucose measurements per day and view daily, month-to-date and previous-calendar-month reports.
+Sweety is a simple blood glucose tracking application designed to help patients keep track of their daily sugar levels. Patients can add, update and delete their glucose readings, while also viewing reports to understand their readings over time.
 
-![Patient dashboard](docs/screenshots/02-dashboard.png)
+The application allows patients to record up to four readings per day and provides three types of reports: daily, month-to-date and previous month.
 
-## Stack
+It also includes a doctor login, where doctors can view reports of their assigned patients.
 
-- **Server:** Node.js 22+, Express 5, PostgreSQL (pg), Zod, bcrypt and JWT.
-- **Client:** React, Vite, React Hook Form + Zod, TanStack Query, Bootstrap and Recharts.
-- **Optional:** Redis cache, BullMQ reminders and a read-only doctor role.
-- **Testing:** Node test runner, Supertest, Vitest and React Testing Library.
+![Patient Dashboard](docs/screenshots/02-dashboard.png)
 
-## Run the app
+Tech Stack
 
-### 1. Environment
+The project is built using the following technologies:
 
-From the project root, copy the example file. On Windows PowerShell:
+Backend
 
-```powershell
-Copy-Item .env.example .env
+Node.js 22+
+Express 5
+PostgreSQL
+Zod for request validation
+bcrypt for password hashing
+JWT for authentication
+
+Frontend
+
+React
+Vite
+React Hook Form
+Zod
+TanStack Query
+Bootstrap
+Recharts for charts and reports
+
+Optional Features
+
+Redis for report caching
+BullMQ for reminder jobs
+Read-only doctor access
+
+Testing
+
+Node.js Test Runner
+Supertest
+Vitest
+React Testing Library
+Getting Started
+
+Follow these steps to run the project on your local machine.
+
+1. Clone the repository
+bash
+git clone <your-repository-url>
+cd Sweety
+
+2. Set up environment variables
+
+Create your .env file from the example file available in the project.
+
+For Windows PowerShell:
+
+powershell
+Copy-Item docs/env.example .env
+
+
+For Linux or macOS:
+
+bash
+cp docs/env.example .env
+
+
+Generate a secure JWT secret:
+
+bash
 node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
-```
 
-On Linux/macOS, use `cp .env.example .env`. Paste the generated secret into `JWT_SECRET` in .env. Never commit this file.
 
-### 2. Docker (easiest)
+Copy the generated value and add it to your .env file as JWT_SECRET.
 
-```bash
+Make sure you never push your .env file to GitHub.
+
+3. Run using Docker
+
+Docker is the easiest way to start the application because it handles the required services.
+
+bash
 docker compose up --build -d
+
+
+After the containers are running, execute the seed command:
+
+bash
 docker compose exec app npm run db:seed
-```
 
-Visit **http://localhost:4000**. Stop using `docker compose down`.
 
-### 3. Local development
+Open the application in your browser:
 
-Start PostgreSQL and Redis (optional):
+http://localhost:4000
 
-```bash
+To stop the application:
+
+bash
+docker compose down
+
+4. Run locally without Docker
+
+If you prefer running the application locally, make sure PostgreSQL is installed and running.
+
+You can start PostgreSQL and Redis using Docker:
+
+bash
 docker compose up -d db redis
-```
 
-If using an existing PostgreSQL instance, create the development database and configure `DATABASE_URL` in .env. For example, as a PostgreSQL administrator:
 
-```sql
+If you are using an existing PostgreSQL installation, create the development databases:
+
+sql
 CREATE ROLE sweety WITH LOGIN PASSWORD 'sweety_dev';
 CREATE DATABASE sweety OWNER sweety;
 CREATE DATABASE sweety_test OWNER sweety;
-```
 
-Then:
 
-```bash
+Configure your database connection in .env using DATABASE_URL.
+
+Install the dependencies:
+
+bash
 npm ci
+
+
+Run database migrations:
+
+bash
 npm run db:migrate
+
+
+Insert the demo data:
+
+bash
 npm run db:seed
+
+
+Start the application:
+
+bash
 npm run dev
-```
 
-React runs on **http://localhost:5173**, Express on **http://localhost:4000**. The Vite proxy sends API calls to Express. Leave `REDIS_URL=` blank if you do not have Redis.
 
-Production-like local build: `npm run build && npm start`. Optional reminder worker: `npm run worker` (Redis required).
+The frontend will be available at:
 
-## Demo users
+React: http://localhost:5173
+Express API: http://localhost:4000
 
-| Role | Email | Password |
-|---|---|---|
-| Patient | patient@sweety.example | SweetyDemo123! |
-| Doctor | doctor@sweety.example | SweetyDemo123! |
+Vite automatically forwards API requests to the Express server.
 
-The seed creates fake accounts/readings and assigns the patient to the doctor. **Use the seed only in local demo databases.** It resets demo account passwords but does not overwrite existing readings.
+Redis is optional. If you are not using it, leave REDIS_URL empty in your environment file.
 
-A trusted operator can assign an existing patient to an existing doctor:
+For a production-style local run, use:
 
-```bash
+bash
+npm run build
+npm start
+
+
+To start the optional reminder worker:
+
+bash
+npm run worker
+
+
+Redis is required for the worker.
+
+Demo Login Credentials
+
+The project includes sample accounts so you can explore both patient and doctor functionality without creating new accounts.
+
+Account	Email	Password
+Patient	patient@sweety.example	SweetyDemo123!
+Doctor	doctor@sweety.example	SweetyDemo123!
+
+The seed script creates demo users, sample glucose readings and a doctor-patient assignment.
+
+Important: Run the seed script only in a local demo database. It resets demo account passwords but does not overwrite existing readings.
+
+If you need to assign an existing patient to an existing doctor, run:
+
+bash
 node server/scripts/assign-doctor.js doctor@sweety.example patient@sweety.example
-```
 
-## Folder structure
+Project Structure
 
-```text
-server/
-├── db/                SQL migration and constraints
-├── scripts/           Seed, migrate and doctor assignment
-├── src/
-│   ├── config/        Environment, PostgreSQL, Redis
-│   ├── constants/     Time slots and shared SQL fields
-│   ├── controllers/   Request/response handlers
-│   ├── middlewares/   Authentication, roles, validation, errors
-│   ├── routes/        Express route definitions
-│   ├── services/      SQL queries and business logic
-│   ├── validations/   Zod request schemas
-│   ├── utils/         Date helpers, JWT/cookie helpers, HTTP errors
-│   ├── jobs/          BullMQ reminder worker
-│   ├── app.js         Express middleware and route setup
-│   └── index.js       Server startup
-└── test/              Unit, PostgreSQL and Redis tests
+The project is divided into two main folders: server and client.
 
-client/
-├── src/
-│   ├── api/           HTTP calls by feature
-│   ├── components/    Common, reading and report UI
-│   ├── constants/     Labels and slot metadata
-│   ├── hooks/         TanStack Query hooks
-│   ├── pages/         Login/signup, patient and doctor pages
-│   ├── schemas/       Zod form schemas
-│   ├── styles/        Minimal custom CSS (Bootstrap handles layout)
-│   ├── utils/         Date formatting
-│   ├── App.jsx        Session and role-based page selection
-│   └── main.jsx       React entry point
-└── test/              Form tests
-```
+text
+Sweety/
+│
+├── server/
+│   ├── db/                 # Database migrations and constraints
+│   ├── scripts/            # Seed, migration and assignment scripts
+│   ├── src/
+│   │   ├── config/         # Environment and database setup
+│   │   ├── constants/      # Shared constants
+│   │   ├── controllers/    # API request handlers
+│   │   ├── middlewares/    # Authentication and validation
+│   │   ├── routes/         # API routes
+│   │   ├── services/       # Business logic and SQL queries
+│   │   ├── validations/    # Zod validation schemas
+│   │   ├── utils/          # Helper functions
+│   │   ├── jobs/           # Background reminder worker
+│   │   ├── app.js
+│   │   └── index.js
+│   └── test/               # Backend tests
+│
+├── client/
+│   └── src/
+│       ├── api/            # API functions
+│       ├── components/     # Reusable UI components
+│       ├── constants/      # Frontend constants
+│       ├── hooks/          # TanStack Query hooks
+│       ├── pages/          # Application pages
+│       ├── schemas/        # Form validation schemas
+│       ├── styles/         # Custom CSS
+│       ├── utils/          # Helper functions
+│       ├── App.jsx
+│       └── main.jsx
+│   └── test/               # Frontend tests
+│
+└── docs/
+    └── screenshots/        # Application screenshots
 
-**Request flow:** Route → authentication/role middleware → Zod validation → controller → service → PostgreSQL.
+How the backend works
 
-For example, POST /api/readings is defined in `reading.routes.js`. The route validates the body with `reading.schema.js`, the controller calls `createReading`, and the service inserts the reading using a parameterized SQL query. The controller only handles HTTP; the service handles database/business logic.
+I have kept the backend structure simple and separated the responsibilities of each layer.
 
-## API
+Whenever a request comes from the frontend, it follows this flow:
 
-All paths below are prefixed by `/api`. Authentication uses an HttpOnly session cookie. Mutating requests require the header `X-Sweety-Request: 1` and JSON content type for POST/PUT. Vite proxies requests on the same origin.
+text
+Frontend Request
+      |
+      v
+     Route
+      |
+      v
+Authentication / Role Check
+      |
+      v
+   Validation
+      |
+      v
+  Controller
+      |
+      v
+   Service
+      |
+      v
+  PostgreSQL
 
-| Method | Endpoint |
-|---|---|
-| GET | /health |
-| POST | /auth/register |
-| POST | /auth/login |
-| GET | /auth/me |
-| POST | /auth/logout |
-| GET | /readings?page=1&limit=20 |
-| POST | /readings |
-| PUT | /readings/:id |
-| DELETE | /readings/:id |
-| GET | /reports/daily?date=2026-10-15 |
-| GET | /reports/month-to-date?date=2026-10-15 |
-| GET | /reports/monthly?date=2026-10-15 |
-| GET | /doctor/patients |
-| GET | /doctor/patients/:id/reports/:type?date=2026-10-15 |
 
-Reading body:
+For example, when a patient adds a new glucose reading, the request first reaches reading.routes.js.
 
-```json
+The request body is validated using the Zod schema defined in reading.schema.js. After validation, the controller calls the createReading service, which handles the database operation.
+
+This separation makes the code easier to understand, test and maintain.
+
+Main Features
+1. Patient Account
+Register and log in securely.
+Add daily glucose readings.
+Edit existing readings.
+Delete readings when needed.
+View previous readings with pagination.
+View daily and monthly reports.
+2. Glucose Reading Management
+
+Patients can add a maximum of four readings per day.
+
+The available time slots are:
+
+Morning
+After breakfast
+After lunch
+After dinner
+
+Each reading contains:
+
+Date
+Time slot
+Glucose value (mg/dL)
+
+The application does not allow duplicate readings for the same time slot on the same day.
+
+3. Reports and Charts
+
+Sweety provides three different report views:
+
+Daily Report
+
+Displays readings recorded on the selected date.
+
+Month-to-Date Report
+
+Displays readings from the first day of the selected month up to the selected date.
+
+Previous Month Report
+
+Displays readings from the complete previous calendar month.
+
+Each report includes:
+
+Highest glucose reading
+Lowest glucose reading
+Average glucose reading
+Total number of readings
+Individual readings
+
+The average is rounded to one decimal place.
+
+If there are no readings for the selected period, the report returns a count of zero and null statistical values.
+
+4. Doctor Dashboard
+
+The application also supports a doctor account.
+
+Doctors can view their assigned patients and access their reports.
+
+Doctor accounts have read-only access to patient information. They cannot add, edit or delete patient readings.
+
+Public registration is restricted to patient accounts.
+
+API Endpoints
+
+All API routes are prefixed with /api.
+
+Authentication is handled using an HttpOnly session cookie.
+
+For requests that modify data, the application expects the X-Sweety-Request: 1 header. POST and PUT requests must also use JSON content type.
+
+Method	Endpoint	Description
+GET	/health	Check server status
+POST	/auth/register	Register a patient
+POST	/auth/login	Log in
+GET	/auth/me	Get current user
+POST	/auth/logout	Log out
+GET	/readings	Get patient readings
+POST	/readings	Add a reading
+PUT	/readings/:id	Update a reading
+DELETE	/readings/:id	Delete a reading
+GET	/reports/daily	Get daily report
+GET	/reports/month-to-date	Get current month report
+GET	/reports/monthly	Get previous month report
+GET	/doctor/patients	Get assigned patients
+GET	/doctor/patients/:id/reports/:type	View patient report
+Example: Add a Glucose Reading
+
+POST /api/readings
+
+Request body:
+
+json
 {
   "date": "2026-10-15",
   "slot": "after_lunch",
   "value": 135
 }
-```
 
-Allowed slots: morning, after_breakfast, after_lunch, after_dinner.
 
-The reports use the selected date, first day of the current month through the selected date, or the full previous calendar month. They return highest, lowest, average (rounded to one decimal), count and readings. An empty report has null statistics and count zero. The UI renders one decimal for averages.
+The allowed slots are:
 
-Import `docs/Sweety.postman_collection.json` into Postman. Keep the cookie jar enabled and set the collection's date/ID variables as needed.
+text
+morning
+after_breakfast
+after_lunch
+after_dinner
 
-## Testing
 
-```bash
+The server validates the request before saving it to PostgreSQL.
+
+Postman Collection
+
+A Postman collection is included in:
+
+text
+docs/Sweety.postman_collection.json
+
+
+Import the file into Postman to test the available API endpoints.
+
+Keep the cookie jar enabled when testing authenticated routes. Update the date and ID variables when required.
+
+Database and Security
+
+PostgreSQL is used to store user accounts, readings and doctor-patient assignments.
+
+A few important checks are handled at the database level rather than relying only on frontend validation.
+
+A patient can have a maximum of four readings per day.
+A unique constraint on user_id, reading_date and slot prevents duplicate time slots.
+Patient queries are restricted to the currently authenticated patient.
+Doctors can only access patients assigned to them.
+Passwords are hashed using bcrypt.
+SQL queries use parameters to avoid SQL injection.
+JWT authentication is managed through an HttpOnly session cookie.
+
+The four-slot restriction is also enforced by database constraints, so concurrent requests cannot bypass it.
+
+Optional Features
+
+Some additional features are available but are not required to run the main application.
+
+Redis Caching
+
+Redis can be used to cache report responses for five minutes.
+
+The application also maintains a database-backed report version. When a patient adds, updates or deletes a reading, the previous cached report becomes invalid.
+
+PostgreSQL remains the main source of data. If Redis is unavailable, the application can continue using the database.
+
+Background Reminders
+
+BullMQ is used for the optional background reminder worker.
+
+The worker runs at 21:00 in the configured timezone and checks how many patients have recorded fewer than four readings for the day.
+
+It only logs the number of affected accounts. It does not log glucose values or patient identifiers.
+
+Running Tests
+
+The project includes tests for both backend and frontend functionality.
+
+Run the complete test suite:
+
+bash
 npm test
+
+
+Create a production build:
+
+bash
 npm run build
+
+
+Check code formatting:
+
+bash
 npm run format:check
-```
 
-For PostgreSQL integration tests, set `TEST_DATABASE_URL` in .env to a dedicated test DB (e.g. sweety_test). Tests create and drop an isolated schema. For Redis tests, set `TEST_REDIS_URL` to a test Redis service.
+Integration Tests
 
-```bash
+For PostgreSQL integration tests, configure TEST_DATABASE_URL in .env with a separate test database.
+
+The tests create and remove an isolated schema, so make sure you use a dedicated test database.
+
+Run:
+
+bash
 npm run test:integration
+
+
+For Redis-related tests, configure TEST_REDIS_URL and run:
+
+bash
 npm run test:redis
-```
 
-Tests cover value rules, dates, pagination, form errors, passwords, concurrent creates, patient ownership, reports, editing/deleting and doctor permissions. CI runs the test commands against service containers.
+Test Coverage
 
-## Implementation notes
+The tests cover important application scenarios, including:
 
-- The server is the source of truth; Zod validates requests on the server, and React Hook Form + Zod validates input in the browser for immediate feedback.
-- PostgreSQL's four allowed slots plus `UNIQUE(user_id, reading_date, slot)` guarantee at most four readings per day, including concurrent writes.
-- All patient queries are scoped to the authenticated patient. Doctor access checks the assignment table. Public signup can only create patients.
-- The optional Redis cache uses a five-minute TTL and a DB-backed report version; successful reading changes invalidate the prior version. The database remains authoritative if Redis is unavailable.
-- The optional BullMQ worker runs at 21:00 in the configured timezone and logs the number of patient accounts with fewer than four readings. No glucose values or patient identifiers are logged.
+Reading value validation
+Date validation
+Pagination
+Form validation errors
+Password hashing
+Concurrent reading creation
+Patient data ownership
+Daily and monthly reports
+Editing and deleting readings
+Doctor access permissions
 
-## Notes and assumptions
+The project also includes CI workflows that run tests using service containers.
 
-- Dates use the configured timezone (default Asia/Kolkata). Reload after midnight to update today's date.
-- The assignment's 40–600 mg/dl range is a validation rule, not a recommended glucose range.
-- A fifth create gives the max-four error, while earlier duplicate-slot attempts give the slot-specific error.
-- No ORM, microservices or custom frontend state manager is needed for this small app. Zod, TanStack Query, React Hook Form and Bootstrap replace most hand-written validation, fetch-state and styling code.
-- Deployment improvements: HTTPS, secure cookies, session revocation, email verification/password reset, patient consent, audit trail, backups and a proper health-data security/compliance review. This is a demo, not a medical device; do not use real health records.
+Important Notes
+The default application timezone is Asia/Kolkata.
+Dates are processed using the configured timezone.
+Reload the application after midnight to update today's date.
+The allowed glucose input range is 40–600 mg/dL. This is an assignment validation rule, not a recommended medical range.
+Each patient can record up to four readings per day.
+Duplicate time-slot entries are not allowed.
+The doctor role is read-only.
+Redis and the reminder worker are optional.
 
-## Screenshots and submission
+Disclaimer: Sweety is a demonstration project developed for learning and assignment purposes. It is not a medical device and should not be used to store real patient health information.
 
-See `docs/screenshots/` for the login, patient dashboard, form, monthly chart, doctor view and mobile view. The project includes the Git history, seed, Postman collection, CI and verification notes.
+Screenshots
 
-Create an empty public repository on GitHub, then:
+The docs/screenshots/ folder contains screenshots of the main application pages.
 
-```bash
+These include:
+
+Login and registration
+Patient dashboard
+Add reading form
+Monthly reports and charts
+Doctor dashboard
+Mobile responsive view
+Future Improvements
+
+There are a few things that could be added to make the application more suitable for real-world usage:
+
+Email verification
+Forgot password and password reset
+Better session management and revocation
+Patient consent management
+Activity and audit logs
+Automated database backups
+HTTPS and secure production cookies
+A proper health-data security and compliance review
+GitHub Setup
+
+To upload the project to your own GitHub repository, first create an empty public repository named Sweety.
+
+Then connect your local project:
+
+bash
 git remote add origin https://github.com/YOUR_USERNAME/Sweety.git
-git push -u origin main
-```
 
-Use your published repository URL for submission. GitHub publishing must be done from an authenticated account.
+
+Push the code:
+
+bash
+git push -u origin main
+
+
+Replace YOUR_USERNAME with your GitHub username.
+
+Once the push is complete, you can use your GitHub repository URL for assignment submission.
+
+Final Note
+
+I built Sweety with the goal of keeping the application simple, easy to maintain and easy to understand.
+
+The project follows a clear separation between frontend, backend and database responsibilities. It also includes validation, authentication, role-based access, reporting and automated tests.
+
+The main focus was to build a working full-stack application while following good development practices without adding unnecessary complexity.

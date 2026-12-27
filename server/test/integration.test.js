@@ -21,14 +21,14 @@ test(
     await admin.query('CREATE SCHEMA ' + schema);
     const pool = new pg.Pool({
       connectionString: databaseUrl,
-      options: '-c search_path=' + schema,
+      options: '-c search_path=' + schema + ' -c DateStyle=SQL,DMY',
     });
     t.after(async () => {
       await pool.end();
       await admin.query('DROP SCHEMA ' + schema + ' CASCADE');
       await admin.end();
     });
-    await migrate(pool);
+    await Promise.all([migrate(pool), migrate(pool)]);
     const cacheStore = new Map();
     const cache = {
       get: async (id, v, f) => cacheStore.get(id + ':' + v + ':' + f),
@@ -90,7 +90,9 @@ test(
       await add(alice, 'other', 100).expect(400);
       const results = await Promise.all([add(alice, 'morning', 100), add(alice, 'morning', 100)]);
       assert.deepEqual(results.map((r) => r.status).sort(), [201, 409]);
-      readingId = results.find((r) => r.status === 201).body.id;
+      const created = results.find((r) => r.status === 201).body;
+      assert.equal(created.date, date);
+      readingId = created.id;
       await add(alice, 'after_breakfast', 120).expect(201);
       await add(alice, 'after_lunch', 141).expect(201);
       await add(alice, 'after_lunch', 142)

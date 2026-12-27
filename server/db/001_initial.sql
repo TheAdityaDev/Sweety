@@ -17,8 +17,8 @@ CREATE TABLE IF NOT EXISTS readings (
   updated_at timestamptz NOT NULL DEFAULT now(),
   CONSTRAINT readings_one_slot_per_day UNIQUE (user_id, reading_date, slot)
 );
--- Four possible slots + unique constraint guarantees at most four readings daily,
--- even when requests are concurrent. The unique index also supports report filters.
+
+
 CREATE TABLE IF NOT EXISTS doctor_patients (
   doctor_id uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   patient_id uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,

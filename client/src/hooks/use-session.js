@@ -12,6 +12,7 @@ export function useSession() {
   });
 
   function setSession(data) {
+    client.cancelQueries({ queryKey: key });
     // Drop the previous account's cached reports and readings before switching.
     client.removeQueries({ predicate: (query) => query.queryKey[0] !== 'session' });
     client.setQueryData(key, data);
