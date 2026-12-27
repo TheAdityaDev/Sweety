@@ -1,14 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {
-  validateReading,
-  validateCredentials,
-  validDate,
-  reportRange,
-  todayInZone,
-  pagination,
-  HttpError,
-} from '../src/domain.js';
+import { ZodError } from 'zod';
+import { readingSchema, readingsQuerySchema } from '../src/validations/reading.schema.js';
+import { loginSchema, registerSchema } from '../src/validations/auth.schema.js';
+import { validDate, reportRange, todayInZone } from '../src/utils/dates.js';
+const validateReading = (body, today) => readingSchema(today).parse(body);
+const validateCredentials = (body, signup) => (signup ? registerSchema : loginSchema).parse(body);
+const pagination = (query) => readingsQuerySchema('2026-10-15').parse(query);
 const today = '2026-10-15';
 const reading = { date: today, slot: 'after_lunch', value: 120 };
 test('valid integer readings include both bounds', () => {
@@ -31,7 +29,7 @@ test('date validation rejects impossible or future dates', () => {
   assert.equal(validDate('2024-02-29'), true);
   assert.equal(validDate('2026-02-29'), false);
   for (const date of ['2026-10-16', '2026-02-30', '2026-1-01', '0000-01-01'])
-    assert.throws(() => validateReading({ ...reading, date }, today), HttpError);
+    assert.throws(() => validateReading({ ...reading, date }, today), ZodError);
 });
 test('slot validation rejects unknown names and prototype keys', () => {
   for (const slot of ['evening', 'constructor', '__proto__', null])
@@ -59,7 +57,7 @@ test('pagination bounds, defaults and invalid queries', () => {
   assert.deepEqual(pagination({}), { page: 1, limit: 20 });
   assert.deepEqual(pagination({ page: '2', limit: '10' }), { page: 2, limit: 10 });
   for (const query of [{ page: '0' }, { limit: '101' }, { page: '1.5' }, { limit: ['2'] }])
-    assert.throws(() => pagination(query), HttpError);
+    assert.throws(() => pagination(query), ZodError);
 });
 test('email normalization and bcrypt byte limit', () => {
   assert.equal(
@@ -71,6 +69,6 @@ test('email normalization and bcrypt byte limit', () => {
   );
   assert.throws(
     () => validateCredentials({ email: 'x@y.com', password: 'é'.repeat(37) }),
-    HttpError,
+    ZodError,
   );
 });

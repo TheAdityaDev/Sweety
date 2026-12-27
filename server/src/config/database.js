@@ -8,7 +8,7 @@ export function createPool(config) {
   });
 }
 export async function migrate(pool) {
-  const sql = await readFile(new URL('../db/001_initial.sql', import.meta.url), 'utf8');
+  const sql = await readFile(new URL('../../db/001_initial.sql', import.meta.url), 'utf8');
   await transaction(pool, (client) => client.query(sql));
 }
 export async function transaction(pool, fn) {

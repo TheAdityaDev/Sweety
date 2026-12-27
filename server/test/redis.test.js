@@ -2,8 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { setTimeout as delay } from 'node:timers/promises';
-import { createCache } from '../src/cache.js';
-import '../src/config.js';
+import { createCache } from '../src/config/cache.js';
+import '../src/config/env.js';
 const url = process.env.TEST_REDIS_URL;
 test(
   'real Redis report cache supports read, write, versioning and invalidation',

@@ -1,6 +1,6 @@
-import { loadConfig } from './config.js';
-import { createPool, migrate } from './db.js';
-import { createCache } from './cache.js';
+import { loadConfig } from './config/env.js';
+import { createPool, migrate } from './config/database.js';
+import { createCache } from './config/cache.js';
 import { createApp } from './app.js';
 const config = loadConfig();
 const pool = createPool(config);

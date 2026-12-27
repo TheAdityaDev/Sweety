@@ -1,5 +1,5 @@
-import { loadConfig } from '../src/config.js';
-import { createPool, transaction } from '../src/db.js';
+import { loadConfig } from '../src/config/env.js';
+import { createPool, transaction } from '../src/config/database.js';
 const [doctorEmail, patientEmail] = process.argv.slice(2).map((x) => x.trim().toLowerCase());
 if (!doctorEmail || !patientEmail)
   throw new Error('Usage: node server/scripts/assign-doctor.js doctor-email patient-email');

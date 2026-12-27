@@ -1,7 +1,7 @@
 import { Queue, Worker } from 'bullmq';
-import { loadConfig } from './config.js';
-import { createPool, migrate } from './db.js';
-import { todayInZone } from './domain.js';
+import { loadConfig } from '../config/env.js';
+import { createPool, migrate } from '../config/database.js';
+import { todayInZone } from '../utils/dates.js';
 const config = loadConfig();
 if (!config.redisUrl) throw new Error('REDIS_URL is required for the reminder worker.');
 // Use URL components with BullMQ's connection options, including TLS for rediss.

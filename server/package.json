@@ -10,7 +10,7 @@
     "seed": "node scripts/seed.js",
     "test": "node --test test/unit.test.js",
     "test:integration": "node --test test/integration.test.js",
-    "worker": "node src/worker.js",
+    "worker": "node src/jobs/reminder.worker.js",
     "test:redis": "node --test test/redis.test.js"
   },
   "dependencies": {
@@ -23,7 +23,8 @@
     "helmet": "^8.1.0",
     "ioredis": "^5.4.2",
     "jsonwebtoken": "^9.0.2",
-    "pg": "^8.13.3"
+    "pg": "^8.13.3",
+    "zod": "^3.25.76"
   },
   "devDependencies": {
     "supertest": "^7.1.0"

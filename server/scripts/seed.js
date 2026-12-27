@@ -1,8 +1,8 @@
 import bcrypt from 'bcrypt';
 import { randomUUID } from 'node:crypto';
-import { loadConfig } from '../src/config.js';
-import { createPool, migrate, transaction } from '../src/db.js';
-import { todayInZone } from '../src/domain.js';
+import { loadConfig } from '../src/config/env.js';
+import { createPool, migrate, transaction } from '../src/config/database.js';
+import { todayInZone } from '../src/utils/dates.js';
 const config = loadConfig();
 const pool = createPool(config);
 const DEMO_PASSWORD = 'SweetyDemo123!';

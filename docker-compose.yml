@@ -47,7 +47,7 @@ services:
   worker:
     build: .
     env_file: .env
-    command: ['node', 'server/src/worker.js']
+    command: ['node', 'server/src/jobs/reminder.worker.js']
     environment:
       DATABASE_URL: postgresql://${POSTGRES_USER:-sweety}:${POSTGRES_PASSWORD:-sweety_dev}@db:5432/${POSTGRES_DB:-sweety}
       REDIS_URL: redis://redis:6379

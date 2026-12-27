@@ -1,6 +1,6 @@
 import dotenv from 'dotenv';
 import { resolve } from 'node:path';
-dotenv.config({ path: resolve(import.meta.dirname, '../../.env') });
+dotenv.config({ path: resolve(import.meta.dirname, '../../../.env') });
 export function loadConfig(env = process.env) {
   const timeZone = env.APP_TIME_ZONE || 'Asia/Kolkata';
   new Intl.DateTimeFormat('en-US', { timeZone }); // fail early on an invalid zone
